@@ -1,7 +1,7 @@
 import { ArrowLeft, ArrowRight, MessageCircle } from 'lucide-react'
 import { PRODUCTS, MATERIAL_INFO, MIN_ORDER, PRINT_OPTIONS, SIZES, LEAD_TIMES } from '../data'
 import { PRODUCT_DETAILS } from '../data/productDetails'
-import { priceLabel } from '../lib/estimate'
+import { priceLabel, rupiah } from '../lib/estimate'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import KenChat from '../components/KenChat'
