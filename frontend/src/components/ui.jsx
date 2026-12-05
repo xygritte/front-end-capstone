@@ -38,5 +38,5 @@ export const Doodle = ({ className = '', size = 64, dark = false }) => (
   <Shirt aria-hidden="true" strokeWidth={0.8} size={size} className={`pointer-events-none absolute ${dark ? 'text-white opacity-15' : 'opacity-40'} ${className}`} />
 )
 
-export const openKen = () => window.dispatchEvent(new Event('ken:open'))
+export const openKen = (detail) => window.dispatchEvent(new CustomEvent('ken:open', { detail }))
 export const scrollToId = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })

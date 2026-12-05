@@ -23,7 +23,10 @@ src/
 ├── components/    1 file = 1 section (Navbar, Hero, Categories, Highlights,
 │                  Catalog, Simulator, HowTo, Reviews, Faq, Footer, KenChat)
 ├── pages/         LandingPage.jsx — menyusun section + state bersama
-├── data/index.js  SEMUA teks, produk, FAQ, aturan harga (edit di sini)
+│                  ProductDetailPage.jsx — detail produk pada /produk/:id
+├── data/
+│   ├── index.js   produk, FAQ, dan aturan harga
+│   └── productDetails.js  deskripsi halaman detail produk
 ├── lib/estimate.js  hitung estimasi harga & buat link WhatsApp
 ├── hooks/         useCountdown
 └── index.css      Tailwind + design token (@theme)
