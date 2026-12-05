@@ -3,7 +3,7 @@ import { Container, Doodle, Eyebrow, Heading } from './ui'
 import { CATEGORY_COUNTS, PRODUCTS } from '../data'
 import { priceLabel } from '../lib/estimate'
 
-export default function Catalog({ category, onCategory, onPick }) {
+export default function Catalog({ category, onCategory }) {
   const items = PRODUCTS.filter((p) => category === 'Semua' || p.cat === category)
 
   return (
@@ -32,9 +32,14 @@ export default function Catalog({ category, onCategory, onPick }) {
 
         <div className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
           {items.map((p) => (
-            <button key={p.id} onClick={() => onPick(p.id)} className="group cursor-pointer border border-ink bg-surface text-left transition hover:-translate-y-0.5 hover:shadow-[4px_4px_0_0_#222]">
+            <a
+              key={p.id}
+              href={`/produk/${p.id}`}
+              aria-label={`Lihat detail ${p.name}`}
+              className="group cursor-pointer border border-ink bg-surface text-left transition hover:-translate-y-0.5 hover:shadow-[4px_4px_0_0_#222]"
+            >
               <div className="relative aspect-[3/4] overflow-hidden bg-rule">
-                <img src={`/images/${p.img}`} alt={p.name} loading="lazy" className="h-full w-full object-cover" />
+                <img src={`/images/${p.img}`} alt={p.name} loading="lazy" className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.02]" />
                 <span className="absolute left-2 top-2 font-mono text-[9px] text-muted">{p.id}</span>
               </div>
               <div className="border-t border-ink p-3">
@@ -42,7 +47,7 @@ export default function Catalog({ category, onCategory, onPick }) {
                 <p className="mt-1 text-[10px] text-muted">{p.material}</p>
                 <p className="mt-2 font-mono text-[10px]">{priceLabel(p)}</p>
               </div>
-            </button>
+            </a>
           ))}
         </div>
 
