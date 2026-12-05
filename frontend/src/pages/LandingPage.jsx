@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Navbar from '../components/Navbar'
 import Hero from '../components/Hero'
 import Categories from '../components/Categories'
@@ -26,6 +26,13 @@ function getInitialProduct() {
 export default function LandingPage() {
   const [category, setCategory] = useState(getInitialCategory)
   const [productId, setProductId] = useState(getInitialProduct)
+
+  // Tautan dari halaman detail membawa pengguna langsung ke bagian simulator.
+  useEffect(() => {
+    if (window.location.hash !== '#simulasi') return
+    const timer = window.setTimeout(() => scrollToId('simulasi'), 0)
+    return () => window.clearTimeout(timer)
+  }, [])
 
   // Pilih produk dari kategori -> isi simulator lalu gulir ke sana.
   const pickProduct = (id) => { setProductId(id); scrollToId('simulasi') }
