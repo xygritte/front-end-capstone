@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { ArrowRight, Search, X } from 'lucide-react'
 import { Container, Doodle, Eyebrow, Heading } from './ui'
 import { useCatalog } from '../context/CatalogContext'
@@ -6,6 +6,7 @@ import { priceLabel } from '../lib/estimate'
 
 export default function Catalog({ category, onCategory, searchQuery = '', onSearch }) {
   const { products, categoryCounts, loading, usingFallback } = useCatalog()
+  const [sortBy, setSortBy] = useState('featured')
 
   const items = useMemo(() => {
     const query = searchQuery.trim().toLocaleLowerCase('id')
@@ -32,10 +33,14 @@ export default function Catalog({ category, onCategory, searchQuery = '', onSear
     return [...items].sort((a, b) => {
       const aPrice = a.price?.[0] ?? Number.POSITIVE_INFINITY
       const bPrice = b.price?.[0] ?? Number.POSITIVE_INFINITY
-      const featured = Number(Boolean(b.is_featured)) - Number(Boolean(a.is_featured))
-      return featured || a.name.localeCompare(b.name, 'id') || aPrice - bPrice
+
+      if (sortBy === 'name') return a.name.localeCompare(b.name, 'id')
+      if (sortBy === 'price-asc') return aPrice - bPrice || a.name.localeCompare(b.name, 'id')
+      if (sortBy === 'price-desc') return bPrice - aPrice || a.name.localeCompare(b.name, 'id')
+
+      return Number(Boolean(b.is_featured)) - Number(Boolean(a.is_featured)) || a.name.localeCompare(b.name, 'id')
     })
-  }, [items])
+  }, [items, sortBy])
 
   return (
     <section id="katalog" className="relative scroll-mt-24 border-b border-ink py-24">
@@ -65,6 +70,20 @@ export default function Catalog({ category, onCategory, searchQuery = '', onSear
                   <X size={13} />
                 </button>
               )}
+            </label>
+            <label className="flex items-center gap-2 border border-ink bg-surface px-3 py-2">
+              <span className="font-mono text-[9px] uppercase tracking-wider text-muted">Urutkan</span>
+              <select
+                value={sortBy}
+                onChange={(event) => setSortBy(event.target.value)}
+                aria-label="Urutkan katalog"
+                className="min-w-0 cursor-pointer bg-transparent text-[11px] outline-none"
+              >
+                <option value="featured">Produk unggulan</option>
+                <option value="name">Nama A–Z</option>
+                <option value="price-asc">Harga terendah</option>
+                <option value="price-desc">Harga tertinggi</option>
+              </select>
             </label>
           </div>
         </div>
