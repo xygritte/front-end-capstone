@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
-import { ArrowRight, ChevronDown, Search, ShoppingBag, X } from 'lucide-react'
+import { ArrowRight, ChevronDown, Menu, Search, ShoppingBag, X } from 'lucide-react'
 import { Logo } from './ui'
 import { NAV } from '../data'
 
 export default function Navbar({ onCategory, onSearch, searchQuery = '', homeBase = '' }) {
   const [searchOpen, setSearchOpen] = useState(false)
+  const [mobileOpen, setMobileOpen] = useState(false)
   const [query, setQuery] = useState(searchQuery)
   const homeHref = (hash) => homeBase ? homeBase + hash : hash
 
@@ -81,8 +82,62 @@ export default function Navbar({ onCategory, onSearch, searchQuery = '', homeBas
           <a href={homeHref('#simulasi')} className="hidden items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-[12px] font-semibold text-surface transition hover:bg-black sm:inline-flex">
             Pesan Sekarang <ArrowRight size={14} />
           </a>
+          <button
+            type="button"
+            aria-label={mobileOpen ? 'Tutup menu' : 'Buka menu'}
+            aria-expanded={mobileOpen}
+            onClick={() => setMobileOpen((open) => !open)}
+            className="grid h-10 w-10 place-items-center rounded-full border border-ink transition hover:bg-paper lg:hidden"
+          >
+            {mobileOpen ? <X size={15} /> : <Menu size={15} />}
+          </button>
         </div>
       </div>
+
+      {mobileOpen && (
+        <nav className="border-t border-rule bg-surface px-6 py-4 lg:hidden" aria-label="Navigasi mobile">
+          <ul className="space-y-3">
+            {NAV.map((item) => (
+              <li key={item.label}>
+                {item.menu ? (
+                  <details className="group">
+                    <summary className="cursor-pointer list-none py-1 text-[13px] font-medium">
+                      <span className="inline-flex items-center gap-2">
+                        {item.label} <ChevronDown size={12} className="text-muted transition group-open:rotate-180" />
+                      </span>
+                    </summary>
+                    <ul className="mt-2 space-y-1 border-l border-rule pl-4">
+                      {item.menu.map((category) => (
+                        <li key={category}>
+                          <a
+                            href={homeBase ? '/?kategori=' + encodeURIComponent(category) + '#katalog' : '#katalog'}
+                            onClick={() => {
+                              onCategory?.(category)
+                              onSearch?.('')
+                              setMobileOpen(false)
+                            }}
+                            className="block py-2 text-[12px] text-muted hover:text-ink"
+                          >
+                            {category}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                ) : (
+                  <a
+                    href={homeHref(item.href)}
+                    onClick={() => setMobileOpen(false)}
+                    className="block py-1 text-[13px] font-medium hover:text-muted"
+                  >
+                    {item.label}
+                  </a>
+                )}
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
 
       {searchOpen && (
         <form onSubmit={submitSearch} className="absolute right-6 top-full z-50 flex w-[min(420px,calc(100vw-3rem))] items-center gap-2 border border-ink bg-surface p-3 shadow-[4px_4px_0_0_#222] lg:right-12">
