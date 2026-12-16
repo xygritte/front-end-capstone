@@ -6,7 +6,16 @@ import { priceLabel } from '../lib/estimate'
 
 function getSortPrice(product) {
   const value = Number(product.price?.[0])
-  return Number.isFinite(value) && value > 0 ? value : Number.POSITIVE_INFINITY
+  return Number.isFinite(value) && value > 0 ? value : null
+}
+
+function comparePrice(a, b, descending = false) {
+  const priceA = getSortPrice(a)
+  const priceB = getSortPrice(b)
+  if (priceA === null && priceB === null) return a.name.localeCompare(b.name, 'id')
+  if (priceA === null) return 1
+  if (priceB === null) return -1
+  return (descending ? priceB - priceA : priceA - priceB) || a.name.localeCompare(b.name, 'id')
 }
 
 export default function Catalog({ category, onCategory, searchQuery = '', onSearch }) {
@@ -31,8 +40,8 @@ export default function Catalog({ category, onCategory, searchQuery = '', onSear
 
     return filtered.sort((a, b) => {
       if (sortBy === 'name') return a.name.localeCompare(b.name, 'id')
-      if (sortBy === 'price-asc') return getSortPrice(a) - getSortPrice(b) || a.name.localeCompare(b.name, 'id')
-      if (sortBy === 'price-desc') return getSortPrice(b) - getSortPrice(a) || a.name.localeCompare(b.name, 'id')
+      if (sortBy === 'price-asc') return comparePrice(a, b)
+      if (sortBy === 'price-desc') return comparePrice(a, b, true)
       return Number(Boolean(b.is_featured)) - Number(Boolean(a.is_featured)) || a.name.localeCompare(b.name, 'id')
     })
   }, [products, category, searchQuery, sortBy])
