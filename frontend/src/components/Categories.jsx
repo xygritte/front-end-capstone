@@ -13,7 +13,7 @@ export default function Categories({ onStart }) {
           <Eyebrow>Jenis produk</Eyebrow>
           <Heading className="mt-4">Mau bikin apa hari ini?</Heading>
           <p className="mt-4 text-[13px] leading-relaxed text-muted">
-            Pilih jenis pakaian yang ingin kamu kustomisasi. Setiap jenis punya pilihan model dan bahan sendiri.
+            Pilih jenis pakaian untuk melihat produk yang tersedia di katalog. Kamu dapat memilih model dan bahan setelahnya.
           </p>
         </div>
 
@@ -26,7 +26,7 @@ export default function Categories({ onStart }) {
                 </div>
               ))
             : categories.map((category) => (
-                <article key={category.name} className="border border-ink bg-surface">
+                <article key={category.name} className="border border-ink bg-surface transition hover:-translate-y-0.5 hover:shadow-[4px_4px_0_0_#222]">
                   <div className="relative h-[400px] overflow-hidden bg-rule">
                     <img src={`/images/${category.img}`} alt={category.name} loading="lazy" className="h-full w-full object-cover object-top" />
                     <span className="absolute left-3 top-3 bg-ink px-2 py-1 font-mono text-[9px] uppercase tracking-wider text-surface">{category.models} model</span>
@@ -36,13 +36,23 @@ export default function Categories({ onStart }) {
                       <h3 className="font-serif text-[28px] leading-none">{category.name}</h3>
                       <p className="mt-2 text-[11px] text-muted">{category.text}</p>
                     </div>
-                    <button onClick={() => onStart(category.name)} className="flex shrink-0 cursor-pointer items-center gap-1.5 text-[11px] font-bold hover:text-muted">
-                      Mulai kustom <ArrowRight size={12} />
+                    <button
+                      type="button"
+                      onClick={() => onStart(category.name)}
+                      className="flex shrink-0 cursor-pointer items-center gap-1.5 text-[11px] font-bold transition hover:text-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
+                    >
+                      Lihat produk <ArrowRight size={12} />
                     </button>
                   </div>
                 </article>
               ))}
         </div>
+
+        {!loading && categories.length === 0 && (
+          <p className="mt-8 border border-ink bg-surface p-8 text-center text-[12px] text-muted">
+            Kategori belum tersedia. Silakan periksa kembali katalog.
+          </p>
+        )}
       </Container>
     </section>
   )

@@ -1,5 +1,4 @@
 import { ArrowLeft, ArrowRight, MessageCircle } from 'lucide-react'
-import { SIZES } from '../data'
 import { priceLabel, rupiah } from '../lib/estimate'
 import { useCatalog } from '../context/CatalogContext'
 import Navbar from '../components/Navbar'
@@ -8,7 +7,7 @@ import KenChat from '../components/KenChat'
 import { Container, Eyebrow, Heading, openKen } from '../components/ui'
 
 export default function ProductDetailPage({ productSlug }) {
-  const { getProduct, loading } = useCatalog()
+  const { getProduct, loading, usingFallback } = useCatalog()
   const product = getProduct(productSlug)
 
   if (loading && !product) {
@@ -38,7 +37,7 @@ export default function ProductDetailPage({ productSlug }) {
             <Eyebrow>Katalog Ken Konveksi</Eyebrow>
             <Heading className="mt-4">Produk tidak ditemukan.</Heading>
             <p className="mt-4 text-[13px] text-muted">Produk yang diminta tidak tersedia di katalog saat ini.</p>
-            <a href="/#katalog" className="mt-8 inline-flex items-center gap-2 bg-ink px-5 py-3 text-[12px] font-semibold text-surface hover:bg-black">
+            <a href="/#katalog" className="mt-8 inline-flex items-center gap-2 bg-ink px-5 py-3 text-[12px] font-semibold text-surface transition hover:bg-black">
               <ArrowLeft size={14} /> Kembali ke katalog
             </a>
           </Container>
@@ -49,8 +48,9 @@ export default function ProductDetailPage({ productSlug }) {
     )
   }
 
+  const materials = Array.isArray(product.materials) ? product.materials : []
   const price = product.price ? priceLabel(product) : 'Hubungi konveksi untuk estimasi'
-  const categoryPath = '/#katalog'
+  const categoryPath = `/?kategori=${encodeURIComponent(product.cat)}#katalog`
 
   return (
     <>
@@ -58,9 +58,9 @@ export default function ProductDetailPage({ productSlug }) {
       <main className="min-h-[calc(100vh-83px)] pb-20">
         <Container className="pt-5 lg:pt-6">
           <nav aria-label="Breadcrumb" className="mb-5 flex flex-wrap items-center gap-2 text-[12px] text-muted">
-            <a href={categoryPath} className="hover:text-ink">Katalog</a>
+            <a href="/#katalog" className="transition hover:text-ink">Katalog</a>
             <span aria-hidden="true">/</span>
-            <a href={`/?kategori=${encodeURIComponent(product.cat)}#katalog`} className="hover:text-ink">{product.cat}</a>
+            <a href={categoryPath} className="transition hover:text-ink">{product.cat}</a>
             <span aria-hidden="true">/</span>
             <span aria-current="page" className="text-ink">{product.name}</span>
           </nav>
@@ -72,20 +72,21 @@ export default function ProductDetailPage({ productSlug }) {
                 alt={product.name}
                 className="absolute inset-0 h-full w-full object-cover object-center"
               />
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/35 via-transparent to-transparent" />
-              <figcaption className="absolute bottom-0 left-0 right-0 px-5 py-4 font-mono text-[10px] uppercase tracking-[0.12em] text-white sm:px-6">
-                {product.slug} - {product.name}
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/45 via-transparent to-transparent" />
+              <figcaption className="absolute bottom-0 left-0 right-0 flex items-end justify-between gap-3 px-5 py-4 text-white sm:px-6">
+                <span className="font-mono text-[10px] uppercase tracking-[0.12em]">{product.slug}</span>
+                {product.is_featured && <span className="bg-surface px-2 py-1 font-mono text-[9px] uppercase tracking-wider text-ink">Produk unggulan</span>}
               </figcaption>
             </figure>
 
             <section className="flex flex-col">
-              <Eyebrow>{product.cat} - {product.slug}</Eyebrow>
+              <Eyebrow>{product.cat} · {product.slug}</Eyebrow>
               <Heading size="text-5xl sm:text-6xl lg:text-[60px]" className="mt-5">{product.name}</Heading>
               <p className="mt-5 max-w-[580px] text-[14px] leading-[1.8] text-ink/85">
                 {product.description || `Produk ${product.name} dibuat sesuai pesanan.`}
               </p>
 
-              {product.highlights.length > 0 && (
+              {product.highlights?.length > 0 && (
                 <ul className="mt-5 space-y-2 text-[12px] leading-relaxed text-ink/80">
                   {product.highlights.map((highlight) => (
                     <li key={highlight} className="flex gap-2">
@@ -100,7 +101,7 @@ export default function ProductDetailPage({ productSlug }) {
                 <Eyebrow>Kisaran harga acuan</Eyebrow>
                 <p className="mt-2 text-[24px] font-medium leading-tight sm:text-[26px]">{price}</p>
                 <p className="mt-2 text-[11px] leading-relaxed text-muted">
-                  Tarif mengikuti katalog backend (bahan terendah s/d tertinggi) dan belum menjadi penawaran final.
+                  Tarif mengikuti katalog backend dan pilihan bahan yang tersedia. Harga ini belum menjadi penawaran final.
                 </p>
               </div>
 
@@ -114,27 +115,40 @@ export default function ProductDetailPage({ productSlug }) {
                   <p className="mt-1 text-[15px] font-medium sm:text-[16px]">{product.estimated_days_min}-{product.estimated_days_max} hari</p>
                 </div>
                 <div className="min-w-0 px-3 py-4 sm:px-4">
-                  <Eyebrow>Ukuran</Eyebrow>
-                  <p className="mt-1 text-[15px] font-medium sm:text-[16px]">{SIZES[0]} - {SIZES[SIZES.length - 1]}</p>
+                  <Eyebrow>Pilihan bahan</Eyebrow>
+                  <p className="mt-1 text-[15px] font-medium sm:text-[16px]">{materials.length} jenis</p>
                 </div>
               </div>
 
               <div className="mt-6">
-                <Eyebrow>Pilihan bahan</Eyebrow>
+                <div className="flex items-end justify-between gap-3">
+                  <Eyebrow>Pilihan bahan</Eyebrow>
+                  <span className="font-mono text-[9px] text-muted">{materials.length} pilihan tersedia</span>
+                </div>
                 <div className="mt-2 space-y-2">
-                  {product.materials.map((material) => (
+                  {materials.length > 0 ? materials.map((material) => (
                     <div key={material.code} className="flex items-start justify-between gap-4 border border-ink bg-surface px-4 py-3 sm:px-5">
                       <div className="min-w-0">
                         <p className="text-[13px] font-medium">{material.name}</p>
-                        <p className="mt-0.5 text-[11px] leading-relaxed text-muted">{material.characteristics || material.thickness}</p>
+                        <p className="mt-0.5 text-[11px] leading-relaxed text-muted">{material.characteristics || material.thickness || 'Detail bahan mengikuti katalog.'}</p>
                       </div>
                       <span className="shrink-0 font-mono text-[10px] text-ink">
                         {material.price ? rupiah(material.price) : 'Hubungi Owner'}
                       </span>
                     </div>
-                  ))}
+                  )) : (
+                    <p className="border border-rule bg-surface px-4 py-4 text-[11px] text-muted">
+                      Informasi bahan belum tersedia untuk produk ini. Hubungi Owner untuk konfirmasi.
+                    </p>
+                  )}
                 </div>
               </div>
+
+              {usingFallback && (
+                <p className="mt-5 border border-ink bg-paper px-3 py-2 text-[10px] leading-relaxed text-muted">
+                  Katalog sedang menggunakan data cadangan offline. Pastikan harga dan ketersediaan bahan kepada Owner.
+                </p>
+              )}
 
               <div className="mt-6 grid gap-3 sm:grid-cols-2">
                 <a
@@ -152,7 +166,7 @@ export default function ProductDetailPage({ productSlug }) {
                 </button>
               </div>
               <a href={categoryPath} className="mt-5 inline-flex w-fit items-center gap-2 text-[11px] text-muted transition hover:text-ink">
-                <ArrowLeft size={12} /> Kembali ke katalog
+                <ArrowLeft size={12} /> Kembali ke kategori {product.cat}
               </a>
             </section>
           </div>

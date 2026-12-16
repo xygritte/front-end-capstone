@@ -1,9 +1,45 @@
 import { MessageCircle } from 'lucide-react'
-import { Btn, Container, Doodle, Logo } from './ui'
+import { Btn, Container, Doodle, Logo, openKen } from './ui'
 import { FOOTER_LINKS } from '../data'
 import { waLink } from '../lib/estimate'
 
+function footerHref(section, label) {
+  if (section === 'PRODUK') {
+    const categories = {
+      'Kaos & Polo': 'Kaos',
+      'Kemeja PDH & PDL': 'Kemeja',
+      'Hoodie & Jaket': 'Jaket',
+      'Jersey & Wearpack': 'Seragam',
+    }
+    const category = categories[label]
+    return category ? `/?kategori=${encodeURIComponent(category)}#katalog` : '/#katalog'
+  }
+
+  if (section === 'BANTUAN') {
+    const destinations = {
+      'Simulasi pesanan': '/#simulasi',
+      FAQ: '/#faq',
+      'Cara pesan': '/#cara-pesan',
+    }
+    return destinations[label] ?? null
+  }
+
+  if (section === 'KONTAK') {
+    if (label.startsWith('WhatsApp:')) return waLink('Halo Owner Ken Konveksi, saya ingin bertanya.')
+    if (label.startsWith('Instagram:')) return 'https://instagram.com/kenkonveksi'
+    if (label.startsWith('Alamat workshop:')) {
+      const address = label.replace('Alamat workshop:', '').trim()
+      return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`
+    }
+  }
+
+  return null
+}
+
 export default function Footer() {
+  const home = window.location.pathname === '/'
+  const internalHref = (href) => home ? href.replace(/^\//, '') : href
+
   return (
     <footer className="relative overflow-hidden border-t border-rule bg-night text-white">
       <Doodle dark className="right-[34%] top-24 hidden lg:block" size={96} />
@@ -23,7 +59,31 @@ export default function Footer() {
               <div key={title}>
                 <p className="font-mono text-[9px] uppercase tracking-[0.12em] text-white/40">{title}</p>
                 <ul className="mt-4 space-y-3">
-                  {links.map((l) => <li key={l} className="text-[11px] text-white/80">{l}</li>)}
+                  {links.map((label) => {
+                    const href = footerHref(title, label)
+                    const isChat = title === 'BANTUAN' && label === 'Tanya Ken'
+                    const isExternal = href?.startsWith('https://')
+                    return (
+                      <li key={label} className="text-[11px] text-white/80">
+                        {isChat ? (
+                          <button type="button" onClick={openKen} className="cursor-pointer text-left transition hover:text-white hover:underline">
+                            {label}
+                          </button>
+                        ) : href ? (
+                          <a
+                            href={isExternal ? href : internalHref(href)}
+                            target={isExternal ? '_blank' : undefined}
+                            rel={isExternal ? 'noreferrer' : undefined}
+                            className="transition hover:text-white hover:underline"
+                          >
+                            {label}
+                          </a>
+                        ) : (
+                          <span>{label}</span>
+                        )}
+                      </li>
+                    )
+                  })}
                 </ul>
               </div>
             ))}
