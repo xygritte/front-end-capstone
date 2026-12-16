@@ -35,8 +35,13 @@ export default function Catalog({ category, onCategory, searchQuery = '', onSear
       const bPrice = b.price?.[0] ?? Number.POSITIVE_INFINITY
 
       if (sortBy === 'name') return a.name.localeCompare(b.name, 'id')
-      if (sortBy === 'price-asc') return aPrice - bPrice || a.name.localeCompare(b.name, 'id')
-      if (sortBy === 'price-desc') return bPrice - aPrice || a.name.localeCompare(b.name, 'id')
+      if (sortBy === 'price-asc' || sortBy === 'price-desc') {
+        const aHasPrice = Number.isFinite(aPrice)
+        const bHasPrice = Number.isFinite(bPrice)
+        if (aHasPrice !== bHasPrice) return aHasPrice ? -1 : 1
+        const difference = sortBy === 'price-asc' ? aPrice - bPrice : bPrice - aPrice
+        return difference || a.name.localeCompare(b.name, 'id')
+      }
 
       return Number(Boolean(b.is_featured)) - Number(Boolean(a.is_featured)) || a.name.localeCompare(b.name, 'id')
     })
