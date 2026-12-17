@@ -38,8 +38,6 @@ const CATEGORY_IMAGES = {
   Polo: 'shirt-black.jpg',
   Kemeja: 'shirt-white.jpg',
   Jaket: 'hoodie.jpg',
-  Seragam: 'windbreaker.jpg',
-  Totebag: 'chinos.jpg',
 }
 
 const PRODUCT_IMAGES = {
@@ -49,16 +47,13 @@ const PRODUCT_IMAGES = {
   'kemeja-pdl': 'shirt-black.jpg',
   hoodie: 'hoodie.jpg',
   'jaket-varsity': 'windbreaker.jpg',
-  'jersey-printing': 'shirt-white.jpg',
-  'almamater-wearpack': 'shirt-black.jpg',
-  totebag: 'chinos.jpg',
 }
 
 export const productImage = (slug, categoryLabel) =>
-  PRODUCT_IMAGES[slug] || CATEGORY_IMAGES[categoryLabel] || 'shirt-white.jpg'
+  PRODUCT_IMAGES[slug] || CATEGORY_IMAGES[categoryLabel] || null
 
 export const categoryImage = (categoryLabel) =>
-  CATEGORY_IMAGES[categoryLabel] || 'shirt-white.jpg'
+  CATEGORY_IMAGES[categoryLabel] || null
 
 // Harga per pcs mengikuti tarif historis di backend/src/data/catalog.js.
 export const FALLBACK_PRODUCTS = [
