@@ -6,7 +6,6 @@ import Highlights from '../components/Highlights'
 import Catalog from '../components/Catalog'
 import Simulator from '../components/Simulator'
 import HowTo from '../components/HowTo'
-import Reviews from '../components/Reviews'
 import Faq from '../components/Faq'
 import Footer from '../components/Footer'
 import KenChat from '../components/KenChat'
@@ -75,7 +74,6 @@ export default function LandingPage() {
         />
         <Simulator productSlug={productSlug} onProduct={setProductSlug} />
         <HowTo />
-        <Reviews />
         <Faq />
       </main>
       <Footer />
