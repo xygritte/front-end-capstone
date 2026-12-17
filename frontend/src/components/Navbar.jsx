@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ArrowRight, ChevronDown, Menu, Search, ShoppingBag, X } from 'lucide-react'
+import { ArrowRight, ChevronDown, Menu, Search, X } from 'lucide-react'
 import { Logo } from './ui'
 import { NAV } from '../data'
 
@@ -76,9 +76,6 @@ export default function Navbar({ onCategory, onSearch, searchQuery = '', homeBas
           >
             {searchOpen ? <X size={15} /> : <Search size={15} />}
           </button>
-          <a href={homeHref('#simulasi')} aria-label="Buka simulasi pesanan" className="grid h-10 w-10 place-items-center rounded-full border border-ink transition hover:bg-paper">
-            <ShoppingBag size={15} />
-          </a>
           <a href={homeHref('#simulasi')} className="hidden items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-[12px] font-semibold text-surface transition hover:bg-black sm:inline-flex">
             Pesan Sekarang <ArrowRight size={14} />
           </a>
