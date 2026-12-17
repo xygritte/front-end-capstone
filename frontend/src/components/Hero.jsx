@@ -54,10 +54,6 @@ export default function Hero() {
     <section id="beranda" className="relative scroll-mt-24 px-6 pt-6 lg:px-12">
       <div className="relative grid min-h-[640px] overflow-hidden border border-ink bg-gradient-to-br from-night to-night-2 text-white lg:grid-cols-[1.45fr_1fr]">
         <div className="relative z-10 flex flex-col justify-center px-8 py-20 sm:px-12 lg:px-14">
-          <p className="inline-flex w-fit items-center gap-2 border border-white/20 bg-white/5 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.1em] text-white/70">
-            <span className="h-1.5 w-1.5 rounded-full bg-white/70" />
-            Konveksi custom · Min. order {product?.min_order ?? 12} pcs
-          </p>
 
           <h1 className="mt-8 font-serif text-[56px] leading-[0.98] tracking-tight sm:text-[72px]">
             Bikin <em>{category.toLowerCase()}</em>
