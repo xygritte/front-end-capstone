@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowLeft, ArrowRight, FileText, MessageCircle, MessageSquare, Shirt } from 'lucide-react'
+import { ArrowLeft, ArrowRight, FileText, ImageOff, MessageCircle, MessageSquare, Shirt } from 'lucide-react'
 import { Btn, Doodle } from './ui'
 import { HERO_FEATURES } from '../data'
 import { useCatalog } from '../context/CatalogContext'
@@ -135,13 +135,25 @@ export default function Hero() {
         </div>
 
         <div className="relative min-h-[420px] bg-night-2" aria-roledescription="carousel" aria-label="Produk unggulan Ken Konveksi">
-          <img
-            key={product?.slug || 'hero-fallback'}
-            src={product ? '/images/' + product.img : '/images/hoodie-hero.jpg'}
-            alt={product?.name || 'Produk Ken Konveksi'}
-            className="absolute inset-0 h-full w-full object-cover transition-opacity duration-500"
-          />
+          {product?.img ? (
+            <img
+              key={product.slug}
+              src={'/images/' + product.img}
+              alt={product.name}
+              className="absolute inset-0 h-full w-full object-cover transition-opacity duration-500"
+            />
+          ) : product ? (
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-paper px-8 text-center text-ink">
+              <ImageOff size={42} strokeWidth={1.25} />
+              <p className="font-serif text-[30px] leading-tight">{product.name}</p>
+              <span className="font-mono text-[9px] uppercase tracking-wider text-muted">Foto produk belum tersedia</span>
+            </div>
+          ) : (
+            <img src="/images/hoodie-hero.jpg" alt="Contoh produk Ken Konveksi" className="absolute inset-0 h-full w-full object-cover transition-opacity duration-500" />
+          )}
+          {product?.img || !product ? (
           <div className="absolute inset-0 bg-gradient-to-r from-night via-night/50 to-transparent lg:via-night/20" />
+          ) : null}
           <div className="absolute bottom-8 left-6 right-6 flex items-end justify-between gap-4">
             <p className="flex flex-col gap-1 bg-surface px-3 py-2 text-[11px] font-medium text-ink">
               <span className="font-mono text-[9px] uppercase tracking-wider text-muted">
