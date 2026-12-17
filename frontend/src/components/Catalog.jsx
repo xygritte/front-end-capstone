@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { ArrowRight, Search } from 'lucide-react'
+import { ArrowRight, ImageOff, RefreshCw, Search } from 'lucide-react'
 import { Container, Doodle, Eyebrow, Heading } from './ui'
 import { useCatalog } from '../context/CatalogContext'
 import { priceLabel } from '../lib/estimate'
@@ -19,7 +19,7 @@ function comparePrice(a, b, descending = false) {
 }
 
 export default function Catalog({ category, onCategory, searchQuery = '', onSearch }) {
-  const { products, categoryCounts, loading, usingFallback } = useCatalog()
+  const { products, categoryCounts, loading, usingFallback, error, refresh } = useCatalog()
   const [sortBy, setSortBy] = useState('featured')
 
   const items = useMemo(() => {
@@ -59,7 +59,7 @@ export default function Catalog({ category, onCategory, searchQuery = '', onSear
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div>
             <Eyebrow>Katalog</Eyebrow>
-            <Heading className="mt-3">Produk yang pernah kami jahit</Heading>
+            <Heading className="mt-3">Jelajahi katalog produk</Heading>
             <p className="mt-3 text-[11px] text-muted">
               {items.length} dari {products.length} produk ditampilkan
             </p>
@@ -108,9 +108,25 @@ export default function Catalog({ category, onCategory, searchQuery = '', onSear
         </div>
 
         {usingFallback && (
-          <p className="mt-6 border border-ink bg-paper px-4 py-3 text-[11px] text-muted">
-            Server katalog tidak dapat dihubungi. Menampilkan data cadangan offline; harga final tetap dikonfirmasi Owner.
-          </p>
+          <div className="mt-6 flex flex-col gap-3 border border-ink bg-paper px-4 py-4 sm:flex-row sm:items-center sm:justify-between" role="status" aria-live="polite">
+            <div>
+              <p className="text-[11px] font-semibold text-ink">
+                {loading ? 'Mencoba menghubungkan kembali ke server katalog…' : 'Server katalog belum dapat dihubungi.'}
+              </p>
+              <p className="mt-1 text-[11px] leading-relaxed text-muted">
+                {error || 'Data cadangan sedang ditampilkan. Harga final tetap dikonfirmasi Owner.'}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={refresh}
+              disabled={loading}
+              className="inline-flex shrink-0 items-center justify-center gap-2 border border-ink px-4 py-2.5 text-[11px] font-semibold transition hover:bg-ink hover:text-surface disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <RefreshCw size={13} className={loading ? 'animate-spin' : ''} />
+              {loading ? 'Menghubungkan…' : 'Coba lagi'}
+            </button>
+          </div>
         )}
 
         <div className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
@@ -132,12 +148,19 @@ export default function Catalog({ category, onCategory, searchQuery = '', onSear
                   className="group cursor-pointer border border-ink bg-surface text-left transition hover:-translate-y-0.5 hover:shadow-[4px_4px_0_0_#222]"
                 >
                   <div className="relative aspect-[3/4] overflow-hidden bg-rule">
-                    <img
-                      src={'/images/' + product.img}
-                      alt={product.name}
-                      loading="lazy"
-                      className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.02]"
-                    />
+                    {product.img ? (
+                      <img
+                        src={'/images/' + product.img}
+                        alt={product.name}
+                        loading="lazy"
+                        className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.02]"
+                      />
+                    ) : (
+                      <div className="flex h-full flex-col items-center justify-center gap-3 bg-paper px-4 text-center text-muted" role="img" aria-label={'Foto ' + product.name + ' belum tersedia'}>
+                        <ImageOff size={24} strokeWidth={1.25} />
+                        <span className="font-mono text-[9px] uppercase tracking-wider">Foto belum tersedia</span>
+                      </div>
+                    )}
                     {product.is_featured && (
                       <span className="absolute right-2 top-2 bg-ink px-2 py-1 font-mono text-[8px] uppercase tracking-wider text-surface">
                         Unggulan
